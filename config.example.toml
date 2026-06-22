@@ -1,0 +1,9 @@
+# Example Grok MCP server entry (merge into ~/.grok/config.toml)
+
+[mcp_servers.demeter]
+command = "D:\\anaconda3\\python.exe"
+args = ["C:\\path\\to\\demeter-mcp\\server.py"]
+env = { DEMETER_BASE = "D:\\DemeterPerl", DEMETER_PYTHON = "D:\\anaconda3\\python.exe" }
+enabled = true
+startup_timeout_sec = 30
+tool_timeout_sec = 900
