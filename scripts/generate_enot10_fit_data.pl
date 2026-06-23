@@ -28,16 +28,8 @@ sub load_config {
             enot_max     => 10,
         };
     } else {
-        my $base = 'E:/XAFS/Hard-Line 17B/A-MoOx/260330/Mo';
-        $cfg = {
-            project_base => $base,
-            prj_file     => File::Spec->catfile($base, 'data', 'MoOx.prj'),
-            feff_inp     => File::Spec->catfile($base, 'results', 'Feff_aMoO3', 'feff.inp'),
-            fit_root     => File::Spec->catfile($base, 'Fit'),
-            record_index => 1,
-            enot_min     => -10,
-            enot_max     => 10,
-        };
+        die "Usage: $0 <config.json|project_base>\n"
+          . "  Provide a JSON config or project_base path; set paths in your own config file.\n";
     }
     $PRJ          = $cfg->{prj_file};
     $FEFF         = $cfg->{feff_inp};

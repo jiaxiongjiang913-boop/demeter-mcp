@@ -5,19 +5,30 @@ MCP bridge for **Demeter / Artemis / IFEFFIT** EXAFS fitting. Lets Grok (or any 
 ## Requirements
 
 - Windows (tested)
-- [Demeter](https://bruceravel.github.io/demeter/) / Artemis (e.g. `D:\DemeterPerl`)
+- [Demeter](https://bruceravel.github.io/demeter/) / Artemis installed locally
 - Python 3.10+ with `mcp` package
 - XeLaTeX (optional, for PDF reports via `demeter_fit_and_report`)
 
+## Environment variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DEMETER_BASE` | **Yes** | Demeter/Artemis install root |
+| `DEMETER_PYTHON` | Recommended | Python executable used to run helper scripts |
+| `DEMETER_PERL` | No | Override Perl path (default: `<DEMETER_BASE>/perl/bin/perl.exe`) |
+| `DEMETER_ARTEMIS` | No | Override Artemis launcher (default under `<DEMETER_BASE>`) |
+| `TEXLIVE_BIN` | For PDF | TeX Live `bin/...` directory containing `xelatex.exe` |
+| `DEMETER_MCP_WORK` | No | Working directory (default: `~/.grok/demeter-mcp-work`) |
+
 ## Grok configuration
 
-Add to `~/.grok/config.toml`:
+Copy `config.example.toml` and replace all `<...>` placeholders with your paths. Then merge into `~/.grok/config.toml`:
 
 ```toml
 [mcp_servers.demeter]
-command = "D:\\anaconda3\\python.exe"
-args = ["C:\\path\\to\\demeter-mcp\\server.py"]
-env = { DEMETER_BASE = "D:\\DemeterPerl", DEMETER_PYTHON = "D:\\anaconda3\\python.exe" }
+command = "<YOUR_PYTHON_EXE>"
+args = ["<PATH_TO_DEMETER_MCP>/server.py"]
+env = { DEMETER_BASE = "<DEMETER_INSTALL_DIR>", DEMETER_PYTHON = "<YOUR_PYTHON_EXE>" }
 enabled = true
 startup_timeout_sec = 30
 tool_timeout_sec = 900
@@ -41,7 +52,7 @@ Restart Grok and verify with `/mcps`.
 `demeter_fit_and_report` with `project_base` pointing to your XAFS project root:
 
 ```
-project_base = E:\XAFS\...\Mo
+project_base = <YOUR_XAFS_PROJECT_DIR>
 ```
 
 Defaults: `data/MoOx.prj`, `results/Feff_aMoO3/feff.inp`, ΔE₀ restrained to ±10 eV.
@@ -58,8 +69,10 @@ Fit_XX/
 ## CLI (without MCP)
 
 ```powershell
-python scripts/fit_and_report.py config.json
+python scripts/fit_and_report.py <config.json>
 ```
+
+Pass a JSON config or project base path — there is no bundled default project directory.
 
 ## License
 

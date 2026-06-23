@@ -8,21 +8,39 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-DEMETER_BASE = Path(os.environ.get("DEMETER_BASE", r"D:\DemeterPerl"))
-PERL_EXE = Path(os.environ.get("DEMETER_PERL", DEMETER_BASE / "perl" / "bin" / "perl.exe"))
-ARTEMIS_BAT = Path(
-    os.environ.get(
-        "DEMETER_ARTEMIS",
-        DEMETER_BASE / "perl" / "site" / "bin" / "dartemis.bat",
+def demeter_base() -> Path:
+    raw = os.environ.get("DEMETER_BASE")
+    if not raw:
+        raise RuntimeError(
+            "DEMETER_BASE is not set. Point it to your Demeter/Artemis install "
+            "directory (see README.md and config.example.toml)."
+        )
+    return Path(raw)
+
+
+def perl_exe() -> Path:
+    base = demeter_base()
+    return Path(os.environ.get("DEMETER_PERL", base / "perl" / "bin" / "perl.exe"))
+
+
+def artemis_bat() -> Path:
+    base = demeter_base()
+    return Path(
+        os.environ.get(
+            "DEMETER_ARTEMIS",
+            base / "perl" / "site" / "bin" / "dartemis.bat",
+        )
     )
-)
+
+
 SCRIPTS_DIR = Path(__file__).resolve().parent / "scripts"
 WORK_DIR = Path(os.environ.get("DEMETER_MCP_WORK", Path.home() / ".grok" / "demeter-mcp-work"))
+
+
 def _resolve_python() -> Path:
     for candidate in (
         os.environ.get("DEMETER_PYTHON"),
         os.environ.get("PYTHON"),
-        r"D:\anaconda3\python.exe",
         "python",
     ):
         if not candidate:
@@ -37,17 +55,18 @@ PYTHON_EXE = _resolve_python()
 
 
 def demeter_env() -> dict[str, str]:
-    base = str(DEMETER_BASE)
+    base_path = demeter_base()
+    base = str(base_path)
     env = os.environ.copy()
     env["DEMETER_BASE"] = base
-    env["IFEFFIT_DIR"] = str(DEMETER_BASE / "c" / "share" / "ifeffit")
+    env["IFEFFIT_DIR"] = str(base_path / "c" / "share" / "ifeffit")
     env["DOTDIR"] = str(Path(os.environ.get("APPDATA", "")) / "demeter")
     prepend = os.pathsep.join(
         [
-            str(DEMETER_BASE / "c" / "bin"),
-            str(DEMETER_BASE / "perl" / "site" / "bin"),
-            str(DEMETER_BASE / "perl" / "bin"),
-            str(DEMETER_BASE / "c" / "bin" / "gnuplot" / "bin"),
+            str(base_path / "c" / "bin"),
+            str(base_path / "perl" / "site" / "bin"),
+            str(base_path / "perl" / "bin"),
+            str(base_path / "c" / "bin" / "gnuplot" / "bin"),
         ]
     )
     system_root = os.environ.get("SystemRoot", r"C:\Windows")
@@ -61,12 +80,13 @@ def run_perl(script_name: str, *args: str, timeout: int = 600) -> dict[str, Any]
     script = SCRIPTS_DIR / script_name
     if not script.exists():
         return {"ok": False, "error": f"Script not found: {script}"}
-    if not PERL_EXE.exists():
-        return {"ok": False, "error": f"Perl not found: {PERL_EXE}"}
+    perl = perl_exe()
+    if not perl.exists():
+        return {"ok": False, "error": f"Perl not found: {perl}"}
 
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
-        [str(PERL_EXE), str(script), *args],
+        [str(perl), str(script), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -169,10 +189,11 @@ def run_python(script_name: str, *args: str, timeout: int = 900) -> dict[str, An
 
 
 def open_artemis(project_path: str | None = None) -> dict[str, Any]:
-    if not ARTEMIS_BAT.exists():
-        return {"ok": False, "error": f"Artemis launcher not found: {ARTEMIS_BAT}"}
+    launcher = artemis_bat()
+    if not launcher.exists():
+        return {"ok": False, "error": f"Artemis launcher not found: {launcher}"}
 
-    cmd = [str(ARTEMIS_BAT)]
+    cmd = [str(launcher)]
     if project_path:
         p = Path(project_path)
         if not p.exists():
@@ -189,7 +210,7 @@ def open_artemis(project_path: str | None = None) -> dict[str, Any]:
     return {
         "ok": True,
         "pid": proc.pid,
-        "artemis": str(ARTEMIS_BAT),
+        "artemis": str(launcher),
         "project": project_path,
         "message": "Artemis GUI launched",
     }

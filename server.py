@@ -11,9 +11,9 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from demeter_env import (
-    ARTEMIS_BAT,
-    DEMETER_BASE,
     WORK_DIR,
+    artemis_bat,
+    demeter_base,
     open_artemis,
     run_perl,
     run_python,
@@ -30,8 +30,11 @@ def _json(data: dict[str, Any]) -> str:
 def demeter_check() -> str:
     """Verify Demeter/IFEFFIT installation and Perl module load."""
     result = run_perl("check_env.pl", timeout=30)
-    result["demeter_base"] = str(DEMETER_BASE)
-    result["artemis"] = str(ARTEMIS_BAT)
+    try:
+        result["demeter_base"] = str(demeter_base())
+        result["artemis"] = str(artemis_bat())
+    except RuntimeError as exc:
+        result["config_error"] = str(exc)
     return _json(result)
 
 

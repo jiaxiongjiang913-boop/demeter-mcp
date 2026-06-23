@@ -1,9 +1,13 @@
 # Example Grok MCP server entry (merge into ~/.grok/config.toml)
+# Replace every <...> placeholder with your own local paths.
 
 [mcp_servers.demeter]
-command = "D:\\anaconda3\\python.exe"
-args = ["C:\\path\\to\\demeter-mcp\\server.py"]
-env = { DEMETER_BASE = "D:\\DemeterPerl", DEMETER_PYTHON = "D:\\anaconda3\\python.exe" }
+command = "<YOUR_PYTHON_EXE>"
+args = ["<PATH_TO_DEMETER_MCP>/server.py"]
+env = { DEMETER_BASE = "<DEMETER_INSTALL_DIR>", DEMETER_PYTHON = "<YOUR_PYTHON_EXE>" }
 enabled = true
 startup_timeout_sec = 30
 tool_timeout_sec = 900
+
+# Optional:
+# TEXLIVE_BIN = "<TEXLIVE_BIN_DIR>"   # e.g. C:/texlive/2026/bin/windows
