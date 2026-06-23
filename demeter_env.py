@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+
 def demeter_base() -> Path:
     raw = os.environ.get("DEMETER_BASE")
     if not raw:
@@ -112,7 +113,6 @@ def run_perl(script_name: str, *args: str, timeout: int = 600) -> dict[str, Any]
                 return result
             except json.JSONDecodeError:
                 continue
-        # Fallback: find embedded JSON object in mixed stdout (Demeter banner noise)
         start = stdout.rfind("{")
         end = stdout.rfind("}")
         if start != -1 and end > start:

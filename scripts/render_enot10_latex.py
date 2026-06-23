@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-REPORT_STEM = "a-MoO3_2shell_enot10_report"
-
+import os
+import shutil
 
 def resolve_xelatex() -> Path:
     raw = os.environ.get("TEXLIVE_BIN")
@@ -30,6 +29,8 @@ def resolve_xelatex() -> Path:
         "xelatex not found. Set TEXLIVE_BIN (e.g. C:/texlive/2026/bin/windows) "
         "or add xelatex to PATH."
     )
+
+REPORT_STEM = "a-MoO3_2shell_enot10_report"
 
 
 def fmt_math(v, e=None, nd=3):
@@ -197,11 +198,10 @@ Fit-{fit_num:02d}/
 """
     tex_path.write_text(tex, encoding="utf-8")
 
-    xelatex = resolve_xelatex()
     for _ in range(2):
         subprocess.run(
             [
-                str(xelatex),
+                str(resolve_xelatex()),
                 "-interaction=nonstopmode",
                 f"-output-directory={fit_dir}",
                 str(tex_path),
